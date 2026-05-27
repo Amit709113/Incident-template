@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Security Incident Template Generator</title>
+
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      background:#f4f6f9;
+      margin:0;
+      padding:20px;
+    }
+
+    .container{
+      max-width:1200px;
+      margin:auto;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:20px;
+    }
+
+    .card{
+      background:white;
+      padding:20px;
+      border-radius:10px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    h2{
+      margin-top:0;
+      color:#1e3a8a;
+    }
+
+    label{
+      font-weight:bold;
+      display:block;
+      margin-top:12px;
+      margin-bottom:5px;
+    }
+
+    input, textarea{
+      width:100%;
+      padding:10px;
+      border:1px solid #ccc;
+      border-radius:6px;
+      font-size:14px;
+      box-sizing:border-box;
+    }
+
+    textarea{
+      min-height:80px;
+      resize:vertical;
+    }
+
+    button{
+      margin-top:20px;
+      background:#2563eb;
+      color:white;
+      border:none;
+      padding:12px 18px;
+      border-radius:6px;
+      cursor:pointer;
+      font-size:15px;
+      font-weight:bold;
+    }
+
+    button:hover{
+      background:#1d4ed8;
+    }
+
+    .output{
+      white-space:pre-wrap;
+      background:#f8fafc;
+      border:1px solid #dbeafe;
+      padding:15px;
+      border-radius:6px;
+      margin-top:15px;
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    @media(max-width:900px){
+      .container{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- INPUT FORM -->
+    <div class="card">
+      <h2>Incident Input Form</h2>
+
+      <label>Incident Number</label>
+      <input type="text" id="incidentNumber" placeholder="INC123456">
+
+      <label>Email Sent Count</label>
+      <input type="text" id="emailSent" placeholder="1">
+
+      <label>Email Time (UTC)</label>
+      <input type="text" id="emailTime" placeholder="5/25/2026, 10:48:52.232 PM UTC">
+
+      <label>Filename / Attachment</label>
+      <input type="text" id="filename" placeholder='talks2.docx'>
+
+      <label>Recipient Email</label>
+      <input type="text" id="recipient" placeholder="williamknightwhite@gmail.com">
+
+      <label>Sender Email</label>
+      <input type="text" id="sender" placeholder="Peta.White@VantageRisk.com">
+
+      <label>Email Subject</label>
+      <input type="text" id="subject" placeholder="Subject line">
+
+      <button onclick="generateTemplate()">Generate Template</button>
+    </div>
+
+    <!-- OUTPUT -->
+    <div class="card">
+      <h2>Generated Output</h2>
+
+      <div id="analysisOutput" class="output"></div>
+
+      <div id="emailOutput" class="output"></div>
+    </div>
+
+  </div>
+
+  <script>
+
+    function generateTemplate(){
+
+      const incidentNumber = document.getElementById("incidentNumber").value;
+      const emailSent = document.getElementById("emailSent").value;
+      const emailTime = document.getElementById("emailTime").value;
+      const filename = document.getElementById("filename").value;
+      const recipient = document.getElementById("recipient").value;
+      const sender = document.getElementById("sender").value;
+      const subject = document.getElementById("subject").value;
+
+      // ANALYSIS TEMPLATE
+      const analysisTemplate = `
+Analysis,
+
+TEST - Possible data exfiltration to private email - Proofpoint POD
+Incident number ${incidentNumber}
+
+EmailSent : ${emailSent}
+EmailTime [UTC] : ${emailTime}
+Filename : ["${filename}"]
+Recipients : ["${recipient}"]
+sender : ${sender}
+Subjects : ["${subject}"]
+
+Observation
+
+-> We have observed that the user ${sender} have sent email to external email address "${recipient}" at ${emailTime} UTC having subject line : "${subject}" and contains an attachment ["${filename}"]
+
+Next course of action : Checking with the user.
+      `;
+
+      // EMAIL TEMPLATE
+      const emailTemplate = `
+Greetings of the day !!
+
+I am reaching out on behalf of the Vantage Security Team regarding an email that was sent from your office email ID ${sender} to a personal email address "${recipient}" at ${emailTime}. The email has subject line "${subject}" and included attachment "${filename}"
+
+As part of our routine security monitoring activities, we would appreciate your assistance in clarifying the following:
+
+Please confirm the purpose of sharing the attached documents and whether they were business-related or personal in nature, including whether any confidential or sensitive information was involved.
+
+If the files were business-related, please clarify why they were sent externally to a personal email address.
+      `;
+
+      document.getElementById("analysisOutput").innerText = analysisTemplate;
+      document.getElementById("emailOutput").innerText = emailTemplate;
+    }
+
+  </script>
+
+</body>
+</html>
