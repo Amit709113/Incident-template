@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Security Incident Template Generator</title>
+  <title>Security Incident Template</title>
 
   <style>
     body{
@@ -133,55 +133,82 @@
 
   <script>
 
-    function generateTemplate(){
+  // Removes [ ] and existing quotes, then adds clean double quotes
+  function cleanValue(value) {
+    value = value.trim();
 
-      const incidentNumber = document.getElementById("incidentNumber").value;
-      const emailSent = document.getElementById("emailSent").value;
-      const emailTime = document.getElementById("emailTime").value;
-      const filename = document.getElementById("filename").value;
-      const recipient = document.getElementById("recipient").value;
-      const sender = document.getElementById("sender").value;
-      const subject = document.getElementById("subject").value;
+    // Remove square brackets from beginning/end
+    value = value.replace(/^\[+|\]+$/g, "");
 
-      // ANALYSIS TEMPLATE
-      const analysisTemplate = `
+    // Remove existing double quotes from beginning/end
+    value = value.replace(/^"+|"+$/g, "");
+
+    return `"${value}"`;
+  }
+
+
+  function generateTemplate(){
+
+    const incidentNumber = document.getElementById("incidentNumber").value.trim();
+    const emailSent = document.getElementById("emailSent").value.trim();
+    const emailTime = document.getElementById("emailTime").value.trim();
+
+    const filenameRaw = document.getElementById("filename").value;
+    const recipientRaw = document.getElementById("recipient").value;
+    const sender = document.getElementById("sender").value.trim();
+    const subjectRaw = document.getElementById("subject").value;
+
+
+    // Clean fields
+    const filename = cleanValue(filenameRaw);
+    const recipient = cleanValue(recipientRaw);
+    const subject = cleanValue(subjectRaw);
+
+
+    // ANALYSIS TEMPLATE
+    const analysisTemplate = `
 Analysis,
 
-TEST - Possible data exfiltration to private email - Proofpoint POD
+Possible data exfiltration to private email - Proofpoint POD
 Incident number ${incidentNumber}
 
 EmailSent : ${emailSent}
 EmailTime [UTC] : ${emailTime}
-Filename : ["${filename}"]
-Recipients : ["${recipient}"]
+Filename : ${filename}
+Recipients : ${recipient}
 sender : ${sender}
-Subjects : ["${subject}"]
+Subjects : ${subject}
 
 Observation
 
--> We have observed that the user ${sender} have sent email to external email address "${recipient}" at ${emailTime} UTC having subject line : "${subject}" and contains an attachment ["${filename}"]
+-> We have observed that the user ${sender} has sent email to external email address ${recipient} at ${emailTime} GMT having subject line : ${subject} and contains an attachment ${filename}.
 
-Next course of action : Checking with the user.
-      `;
+Next course of action : Checking with the user ${sender}.
+    `;
 
-      // EMAIL TEMPLATE
-      const emailTemplate = `
+
+    // EMAIL TEMPLATE
+    const emailTemplate = `
 Greetings of the day !!
 
-I am reaching out on behalf of the Vantage Security Team regarding an email that was sent from your office email ID ${sender} to a personal email address "${recipient}" at ${emailTime}. The email has subject line "${subject}" and included attachment "${filename}"
+I am reaching out on behalf of the Vantage Security Team regarding an email that was sent from your office email ID ${sender} to a personal email address ${recipient} at ${emailTime}. The email has subject line ${subject} and included attachment ${filename}
 
 As part of our routine security monitoring activities, we would appreciate your assistance in clarifying the following:
 
 Please confirm the purpose of sharing the attached documents and whether they were business-related or personal in nature, including whether any confidential or sensitive information was involved.
 
 If the files were business-related, please clarify why they were sent externally to a personal email address.
-      `;
+    `;
 
-      document.getElementById("analysisOutput").innerText = analysisTemplate;
-      document.getElementById("emailOutput").innerText = emailTemplate;
-    }
 
-  </script>
+    document.getElementById("analysisOutput").innerText = analysisTemplate;
+    document.getElementById("emailOutput").innerText = emailTemplate;
+
+  }
+
+</script>
+
 
 </body>
 </html>
+
